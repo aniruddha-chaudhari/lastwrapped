@@ -1,0 +1,1 @@
+export async function getGitHubUser(username:string){const r=await fetch("https://api.github.com/users/"+encodeURIComponent(username),{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});if(!r.ok)throw new Error("Unable to load GitHub user");return r.json();}
