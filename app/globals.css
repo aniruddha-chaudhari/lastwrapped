@@ -1,13 +1,247 @@
 @import "tailwindcss";
 
-::root {
-  color-scheme: dark;
-  --background: #09090b;
-  --foreground: #fafafa;
+:root {
+  --font-pop: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --font-swiss: "Archivo Variable", "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-neon: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --font-num: "Archivo Variable", "Arial Narrow", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-zine: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-zine-body: "Space Mono", ui-monospace, monospace;
 }
 
-* { box-sizing: border-box; }
-html, body { min-height: 100%; }
-body { margin: 0; background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; }
-button,  input { font: inherit; }
-a { color: inherit; }
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #0b0b0b;
+  color: #fff;
+  font-family: var(--font-pop);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Loops used by decor layers. Kept in CSS so they never stall the JS thread. */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-rev {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.75;
+  }
+  94% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.85;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+@keyframes scan-roll {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin 18s linear infinite;
+}
+.animate-spin-rev {
+  animation: spin-rev 26s linear infinite;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-speed, 18s) linear infinite;
+}
+.marquee-track.rev {
+  animation-name: marquee-rev;
+}
+.blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .animate-spin-slow,
+  .animate-spin-rev {
+    animation: none;
+  }
+}
+
+/* Holding the story pauses the background loops too */
+[data-paused] .marquee-track,
+[data-paused] .animate-spin-slow,
+[data-paused] .animate-spin-rev {
+  animation-play-state: paused;
+}
+
+/* Story frame: full screen on phones, a rounded 9:16 "phone" on wide screens */
+.story-frame {
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: 100dvh;
+}
+.story-arrow {
+  display: none !important;
+  position: absolute;
+  top: 50%;
+  z-index: 10;
+}
+@media (min-aspect-ratio: 3/4) and (hover: hover) {
+  .story-frame {
+    height: 94dvh;
+    width: calc(94dvh * 9 / 16);
+    border-radius: 28px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .story-arrow {
+    display: grid !important;
+  }
+  .story-arrow.left {
+    left: calc(50% - 47dvh * 9 / 16 - 60px);
+  }
+  .story-arrow.right {
+    right: calc(50% - 47dvh * 9 / 16 - 60px);
+  }
+}
+
+/* Contour style: blobs morph slowly and pulse on a beat, like audio-reactive art */
+@keyframes morph-a {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  50% { transform: translate(5%, -4%) rotate(22deg) scale(1.1, 0.92); }
+  100% { transform: translate(-3%, 3%) rotate(-12deg) scale(0.94, 1.06); }
+}
+@keyframes morph-b {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  50% { transform: translate(-6%, 5%) rotate(-28deg) scale(0.92, 1.1); }
+  100% { transform: translate(4%, -2%) rotate(14deg) scale(1.06, 0.95); }
+}
+@keyframes beat {
+  from { transform: scale(1); }
+  to { transform: scale(1.035); }
+}
+@keyframes arc-glow {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+[data-paused] .contour-anim { animation-play-state: paused !important; }
+
+/* Iso: prisms grow up out of the floor with a little overshoot */
+@keyframes iso-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.iso-grow {
+  animation: iso-grow 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+/* Blueprint: lines draw themselves */
+@keyframes draw {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+.bp-draw {
+  stroke-dasharray: 1000;
+  animation: draw 2.4s ease-out both;
+}
+/* Holo: foil sheen + twinkles */
+@keyframes sheen {
+  from { transform: translateX(-120%) rotate(18deg); }
+  to { transform: translateX(220%) rotate(18deg); }
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+@keyframes hue {
+  to { filter: hue-rotate(360deg) blur(30px); }
+}
+[data-paused] .iso-grow,
+[data-paused] .bp-draw,
+[data-paused] .fx-anim { animation-play-state: paused !important; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@keyframes coin {
+  0%, 100% { transform: scaleX(1); }
+  25% { transform: scaleX(0.5); }
+  50% { transform: scaleX(0.1); }
+  75% { transform: scaleX(0.5); }
+}
+
+@keyframes measure {
+  from { transform: translateY(0); }
+  to { transform: translateY(58vh); }
+}
+
+
+/* Landing: press feedback */
+.gw-press { transition: transform 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
+.gw-press:not(:disabled):active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .gw-press { transition: none; } }
+
+/* Landing: style tiles */
+.gw-tile { transition: background-color 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) { .gw-tile:hover { background-color: rgba(242, 239, 232, 0.06); } }

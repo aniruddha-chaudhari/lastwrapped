@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = { reactStrictMode: true };
-export default nextConfig;
+const config: NextConfig = {
+  images: { remotePatterns: [{ protocol: "https", hostname: "avatars.githubusercontent.com" }] },
+};
+
+export default config;
