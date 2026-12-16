@@ -1,0 +1,1 @@
+export default function Story(){return <section><h1>Your GitHub story</h1></section>}
