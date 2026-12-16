@@ -1,1 +1,5 @@
-export default function Story(){return <section><h1>Your GitHub story</h1></section>}
+"Use client";
+
+import { useState } from "react";
+import type { WrappedData } from "@/lib/types";
+import { THEMES } from "./themes";
