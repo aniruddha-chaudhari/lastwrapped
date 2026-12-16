@@ -1,0 +1,1 @@
+export const themes=[{name:"Violet",background:"#09090b",accent:"#8b5cf6"},{name:"Ocean",background:"#071521",accent:"#38bdf8"}];
