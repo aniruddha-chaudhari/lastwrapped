@@ -1,0 +1,1 @@
+export default function Iso(){return <div aria-hidden="true"/>}
