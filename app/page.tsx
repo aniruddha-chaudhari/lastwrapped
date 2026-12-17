@@ -17,7 +17,7 @@ type Phase =
   | { k: "boot" }
   | { k: "landing"; error?: string }
   | { k: "loading"; u: string }
-  | { k: "story"; data: Wrapped };
+  | { k: "story"; data: Wrapped; theme: ThemeId };
 
 const LOADING_LINES = [
   "Counting commits",
@@ -44,7 +44,7 @@ const STYLE_DEMOS: { id: ThemeId; u: string; who: string }[] = [
 export default function Home() {
   const [phase, setPhase] = useState<Phase>({ k: "boot" });
   const [input, setInput] = useState("");
-  const [themeParam, setThemeParam] = useState<ThemeId | null>(null);
+  const lastTheme = useRef<ThemeId | null>(null);
 
   // Bumped on every navigation, so a slow lookup can't override where the user went next.
   const request = useRef(0);
@@ -57,7 +57,6 @@ export default function Home() {
       .split(/[/?#]/)[0];
     if (!name) return;
     if (push) {
-      setThemeParam(theme ?? null);
       const url = new URL(window.location.href);
       url.search = `?u=${encodeURIComponent(name)}${theme ? `&theme=${theme}` : ""}`;
       window.history.pushState(null, "", url);
@@ -72,7 +71,12 @@ export default function Home() {
       await minWait;
       if (id !== request.current) return;
       if (!res.ok || !json) throw new Error(json?.error ?? "Something went wrong. Try again in a moment.");
-      setPhase({ k: "story", data: json as Wrapped });
+      // A link that names a style keeps it. Otherwise roll one, never the same twice running.
+      const asked = new URLSearchParams(window.location.search).get("theme") as ThemeId | null;
+      const pool = THEME_IDS.filter((t) => t !== lastTheme.current);
+      const style = asked && THEME_IDS.includes(asked) ? asked : pool[Math.floor(Math.random() * pool.length)];
+      lastTheme.current = style;
+      setPhase({ k: "story", data: json as Wrapped, theme: style });
     } catch (e) {
       await minWait;
       if (id !== request.current) return;
@@ -82,15 +86,11 @@ export default function Home() {
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
-    const t = sp.get("theme") as ThemeId | null;
-    if (t && THEME_IDS.includes(t)) setThemeParam(t);
     const u = sp.get("u");
     if (u) load(u, false);
     else setPhase({ k: "landing" });
     const onPop = () => {
       const sp2 = new URLSearchParams(window.location.search);
-      const t2 = sp2.get("theme") as ThemeId | null;
-      setThemeParam(t2 && THEME_IDS.includes(t2) ? t2 : null);
       const u2 = sp2.get("u");
       if (u2) load(u2, false);
       else {
@@ -104,7 +104,6 @@ export default function Home() {
 
   const exit = useCallback(() => {
     window.history.pushState(null, "", "/");
-    setThemeParam(null);
     setPhase({ k: "landing" });
   }, []);
 
@@ -114,7 +113,7 @@ export default function Home() {
       <main className="min-h-[100dvh]" style={{ background: "#1F1F1F" }} />
     );
   if (phase.k === "story")
-    return <Story data={phase.data} initialTheme={themeParam} onExit={exit} />;
+    return <Story data={phase.data} initialTheme={phase.theme} onExit={exit} />;
 
   return (
     <AnimatePresence mode="wait">

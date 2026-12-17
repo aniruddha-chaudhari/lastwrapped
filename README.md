@@ -10,13 +10,15 @@ npm run dev        # http://localhost:3000/?u=demo
 ## How to use it
 
 - `/?u=<username>` works for anyone, with no setup.
-- `&theme=contour|iso|pop|swiss|neon|arcade|zine|blueprint|holo` forces a style. Without it, the style is picked for you.
+- `&theme=contour|iso|pop|swiss|neon|arcade|zine|blueprint|holo` forces a style. Without it, each lookup plays in a random style.
 - **Story controls:** tap the right side for the next slide and the left side to go back. Hold anywhere to pause. Slides move on by themselves every 7 seconds.
 - **Keyboard:** ← and → to move, Space to pause, Esc to close.
 
-## The nine styles and how one is picked
+## Styles and personas
 
-The first rule that matches the user's year decides their persona, and the persona decides the style. These rules live in `pickPersona` in `lib/github.ts`.
+Each lookup plays in a random style. Separately, the first rule that matches the user's year decides their persona. These rules live in `pickPersona` in `lib/github.ts`.
+
+The table's style column lists the style each persona is associated with in the data; the story no longer uses it.
 
 | Persona | Rule | Style | How slides enter |
 |---|---|---|---|
@@ -25,14 +27,18 @@ The first rule that matches the user's year decides their persona, and the perso
 | The Weekend Goblin | ≥ 33% of contributions on Sat/Sun | Neon | blur-fade |
 | The Streak Keeper | streak of 30 days or more | Pop | circle wipe that grows from where you tapped |
 | The Machine | 2,000+ contributions | **Iso** | cube turn; isometric skyline |
-| The Rising Star | top repos have 500+ stars in total | **Holo** | shine-in |
 | The Polyglot | 4+ languages with ≥ 8% share each | Zine | page slap |
 | The Sprinter | best month holds ≥ 25% of the year | Pop | circle wipe |
 | The Bug Hunter | issues ≥ 20 and ≥ 50% of commits | **Arcade** | pixel iris wipe |
+| The Rising Star | top repos have 500+ stars in total | **Holo** | shine-in |
 | The Architect | PRs ≥ 50 and ≥ 30% of commits | **Blueprint** | drawn in top to bottom |
 | The Steady Builder | none of the above | **Contour** | melt (blur and saturate in) |
 
-Users can switch styles at any time with the "Style" button or the chips on the share slide.
+Users can switch styles at any time with the style button at the top, or on the last slide.
+
+## Sharing
+
+The last slide draws the card as a 1080 × 1920 PNG in the chosen style. "Share my card" passes the picture to the device's share sheet where the browser supports it. The platform buttons (X, LinkedIn, WhatsApp, Instagram, Facebook, Reddit, Telegram) copy the picture and open the platform, because their web composers cannot receive a picture from a site (for Instagram the picture is downloaded, since its site only takes uploads). If copying is not allowed, the picture is downloaded instead.
 
 **Iso** turns your contribution calendar into an isometric city (53 weeks × 7 days, heights by √count). The weekday and month charts become isometric towers, and streak days stack up as cubes. Slides turn like the faces of a cube. The renderer is `app/iso.tsx`, plain SVG prisms with no 3D library.
 
@@ -73,10 +79,9 @@ Every style shows each user one demo: `demo-streak`, `demo-reviewer`, `demo-gobl
 
 The layouts borrow from what worked in Spotify Wrapped:
 
-- **Type as form:** each hero number or word is fitted to the slide width and has outlined copies stacked under it.
+- **Type as form:** each hero number or word is fitted to the slide width.
 - **Bold type on flat colour:** a numbered label sits at the top of every slide.
 - **Interactive reveals:** repo cards flip over one by one, and the PR/review mix prints out as a receipt.
-- **Background:** the shapes drift slightly toward your finger or cursor.
 
 All fonts are bundled through `@fontsource`, so nothing is loaded from Google, and the share card's PNG keeps the right fonts.
 

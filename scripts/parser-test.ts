@@ -1,4 +1,4 @@
-// Run: npm test  (checks the calendar parser on GitHub-shaped markup)
+// Run: npx tsx scripts/parser-test.ts  (checks the calendar parser on GitHub-shaped markup)
 import assert from "node:assert";
 import { getWrapped, parseCalendarHtml } from "../lib/github";
 

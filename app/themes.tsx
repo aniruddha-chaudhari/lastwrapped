@@ -302,8 +302,7 @@ export function Decor({ theme, pal, word, still }: { theme: Theme; pal: Pal; wor
       return (
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <Burst color={pal.a} size={440} className={anim ?? "animate-spin-slow"} style={{ position: "absolute", right: -230, bottom: -250 }} />
-          <Burst color={pal.b} size={170} className={anim ?? "animate-spin-rev"} style={{ position: "absolute", left: -80, top: 70, opacity: 0.9 }} />
-          <Burst color={pal.b} size={120} className={anim ?? "animate-spin-slow"} style={{ position: "absolute", right: -40, top: "38%", opacity: 0.55 }} />
+          {!still && <Burst color={pal.b} size={170} className="animate-spin-rev" style={{ position: "absolute", right: -85, top: 45 }} />}
           {!still && (
             <Marquee
               text={word}
@@ -323,7 +322,7 @@ export function Decor({ theme, pal, word, still }: { theme: Theme; pal: Pal; wor
               backgroundSize: "calc(100% / 6) calc(100% / 12)",
             }}
           />
-          <div className="absolute" style={{ right: -90, top: 70, width: 260, height: 260, borderRadius: "50%", background: pal.a }} />
+          <div className="absolute" style={{ right: still ? -110 : -90, top: still ? -195 : 70, width: 260, height: 260, borderRadius: "50%", background: pal.a }} />
           <div className="absolute left-0 right-0" style={{ top: 64, height: 10, background: pal.fg }} />
           {!still && (
             <Marquee
@@ -611,8 +610,8 @@ function ArcadeDecor({ pal, still, word }: { pal: Pal; still?: boolean; word: st
           <Sprite rows={HEART} colors={{ k: "#000", p: "#ff3d7f", w: "#ffc1d6" }} px={3} style={{ position: "absolute", left: "5%", bottom: "calc(9% + 8px)" }} />
         </>
       )}
-      {/* ground: grass line + bricks */}
-      <div
+      {/* ground: grass line + bricks (left off the small share card, where it covers the text) */}
+      {!still && <div
         className="absolute inset-x-0 bottom-0"
         style={{
           height: "9%",
@@ -623,7 +622,7 @@ function ArcadeDecor({ pal, still, word }: { pal: Pal; still?: boolean; word: st
           backgroundSize: "100% 16px, 32px 32px, 32px 32px",
           backgroundPosition: "0 0, 0 0, 16px 16px",
         }}
-      />
+      />}
       {!still && (
         <Marquee
           text={`${word.toUpperCase()} ✦ INSERT COIN`}
